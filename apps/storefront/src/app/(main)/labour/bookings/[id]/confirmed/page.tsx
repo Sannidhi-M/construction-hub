@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
 import { Metadata } from "next"
 import { CheckCircleSolid } from "@medusajs/icons"
 import { Badge, Heading, Text } from "@modules/common/components/ui"
@@ -7,6 +7,7 @@ import {
   retrieveLabourBooking,
   confirmLabourBookingPaymentSubmitted,
 } from "@lib/data/labour-bookings"
+import { retrieveCustomer } from "@lib/data/customer"
 import { SITE_NAME } from "@lib/constants"
 import {
   BOOKING_STATUS_COLOR,
@@ -30,6 +31,13 @@ export default async function LabourBookingConfirmedPage(props: Props) {
   const booking = await retrieveLabourBooking(id)
 
   if (!booking) {
+    // A booking is only visible to its own customer, so without a login (or
+    // once it has expired) it can't be loaded. Rather than "not found", send
+    // them to the same booking in their account: that page shows the login
+    // form and, once they log in, the booking.
+    if (!(await retrieveCustomer())) {
+      redirect(`/account/orders/labour/${id}`)
+    }
     return notFound()
   }
 

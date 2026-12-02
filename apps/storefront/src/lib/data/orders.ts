@@ -44,43 +44,35 @@ export type CheckoutMetadata = {
 }
 
 /**
- * `order.metadata` specifically, as its own minimal call. Confirmed against
- * Medusa's own source (query-config.js): the single-order GET
- * /store/orders/:id route doesn't have `metadata` in its allowed field
- * list at all — only the LIST route's defaults include it — so a direct
- * retrieve silently drops it no matter how it's requested. Kept separate
- * from retrieveOrder (rather than switching that to the list endpoint)
- * because the list endpoint's own defaults are a much smaller set (no
- * email, shipping_address, totals, etc. unless each is individually
- * requested) — not worth the regression risk for one field.
+ * The checkout choices saved on the order (payment method, "I've paid",
+ * requested delivery date), from the backend's own
+ * /store/orders/:id/checkout-details route. Medusa's single-order route can't
+ * return `metadata`, and reading it from the "my orders" list needed an
+ * accepted login: without one, a cash-on-delivery order's confirmation page
+ * fell back to UPI and showed the QR code. This route works by order id alone,
+ * like the order page itself.
  */
 export const retrieveOrderCheckoutMetadata = async (id: string) => {
-  const headers = {
-    ...(await getAuthHeaders()),
-  }
-
   const empty: CheckoutMetadata = {
     paymentCustomerConfirmed: false,
   }
 
   return sdk.client
-    .fetch<HttpTypes.StoreOrderListResponse>(`/store/orders`, {
+    .fetch<{
+      payment_method: "upi" | "cod"
+      payment_customer_confirmed: boolean
+      requested_delivery_date: string | null
+    }>(`/store/orders/${id}/checkout-details`, {
       method: "GET",
-      query: { id: [id], limit: 1, fields: "id,metadata" },
-      headers,
       cache: "no-store",
     })
-    .then(({ orders }): CheckoutMetadata => {
-      const metadata = orders?.[0]?.metadata
-      return {
-        paymentCustomerConfirmed: !!metadata?.payment_customer_confirmed,
-        paymentMethod: metadata?.payment_method === "cod" ? "cod" : undefined,
-        requestedDeliveryDate:
-          typeof metadata?.requested_delivery_date === "string"
-            ? metadata.requested_delivery_date
-            : undefined,
-      }
-    })
+    .then(
+      (details): CheckoutMetadata => ({
+        paymentCustomerConfirmed: details.payment_customer_confirmed,
+        paymentMethod: details.payment_method === "cod" ? "cod" : undefined,
+        requestedDeliveryDate: details.requested_delivery_date ?? undefined,
+      })
+    )
     .catch(() => empty)
 }
 
@@ -109,6 +101,13 @@ export const listOrders = async (
 ) => {
   const headers = {
     ...(await getAuthHeaders()),
+  }
+
+  // Not logged in (or the login has expired): there are no orders to list.
+  // The account pages render this even behind the login form, so asking the
+  // backend anyway would fail and break the page.
+  if (!("authorization" in headers)) {
+    return null
   }
 
   // Not cached — same reasoning as retrieveOrder above: this list's
@@ -145,7 +144,13 @@ export const listOrders = async (
         })
       )
     })
-    .catch((err) => medusaError(err))
+    .catch((err) => {
+      // A login the backend no longer accepts: same as not logged in.
+      if ((err as { status?: number })?.status === 401) {
+        return null
+      }
+      return medusaError(err)
+    })
 }
 
 export const createTransferRequest = async (

@@ -1,6 +1,7 @@
 "use server"
 
 import { headers } from "next/headers"
+import { removeAuthToken } from "@lib/data/cookies"
 
 /**
  * The visitor's IP address, for the backend's per-IP limits (OTP requests,
@@ -21,5 +22,20 @@ export async function getClientIp(): Promise<string | undefined> {
     return last || undefined
   } catch {
     return undefined
+  }
+}
+
+/**
+ * Drops a login the backend no longer accepts, so the next page shows the
+ * visitor as logged out (and offers login) instead of failing every action.
+ * Cookies can only be changed while handling an action, not while rendering
+ * a page — there this quietly does nothing, and the token's own expiry check
+ * (getAuthHeaders) covers the common case anyway.
+ */
+export async function clearRejectedLogin(): Promise<void> {
+  try {
+    await removeAuthToken()
+  } catch {
+    // Rendering context: cookies are read-only here.
   }
 }

@@ -97,6 +97,23 @@ const slugArray = (relativePath, constName) => {
   }
 }
 
+// How long a login lasts: backend token lifetime vs storefront cookie lifetime.
+{
+  const read = (relativePath) =>
+    fs
+      .readFileSync(path.join(root, relativePath), "utf8")
+      .match(/LOGIN_LIFETIME_DAYS\s*=\s*(\d+)/)?.[1]
+  const storefront = read("apps/storefront/src/lib/data/cookies.ts")
+  const backend = read("apps/backend/medusa-config.ts")
+  if (storefront && storefront === backend) {
+    console.log(`  OK    login lifetime (${storefront} days in both apps)`)
+  } else {
+    problems += 1
+    console.log("  FAIL  login lifetime: differs (or not found)")
+    console.log(`      storefront: ${storefront}\n      backend:    ${backend}`)
+  }
+}
+
 // The per-booking worker limit: one number in each app.
 {
   const read = (relativePath) =>

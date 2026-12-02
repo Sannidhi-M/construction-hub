@@ -11,6 +11,12 @@ type MedusaError = {
   status?: number
 }
 
+// The backend's answer to a request whose login is no longer accepted
+// (expired, or signed with a secret that has since changed).
+const LOGIN_REJECTED = "Unauthorized"
+export const LOGIN_EXPIRED_MESSAGE =
+  "Your login has expired. Please refresh the page and log in again."
+
 // Capitalize, and end with a period unless the message already ends in
 // punctuation (backend validation messages usually already do).
 const toSentence = (message: string) => {
@@ -34,6 +40,10 @@ export default function medusaError(error: unknown): never {
         : data
 
     throw new Error(message.charAt(0).toUpperCase() + message.slice(1) + ".")
+  } else if (err.status === 401 && err.message === LOGIN_REJECTED) {
+    // Only the generic auth rejection: other 401s (e.g. a wrong OTP) carry
+    // their own useful message and are handled by the branch below.
+    throw new Error(LOGIN_EXPIRED_MESSAGE)
   } else if (typeof err.status === "number" && err.message) {
     // The v2 JS SDK's FetchError — which is what `sdk.client.fetch` throws
     // for any non-2xx response — has no `response`/`request` (those were

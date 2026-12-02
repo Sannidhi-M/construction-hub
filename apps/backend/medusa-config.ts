@@ -10,6 +10,13 @@ loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 // keeps its in-memory defaults, as local dev always has.
 const REDIS_URL = process.env.REDIS_URL
 
+// How long a customer stays logged in. Medusa's default is 1 day, while the
+// storefront kept its login cookie for 7: for six days the site showed people
+// as logged in but every booking/order failed with "Unauthorized". Keep in
+// step with the storefront's LOGIN_LIFETIME_DAYS (lib/data/cookies.ts);
+// scripts/check-synced-lists.js checks they match.
+const LOGIN_LIFETIME_DAYS = 14
+
 const redisModules = REDIS_URL
   ? [
       {
@@ -44,6 +51,7 @@ module.exports = defineConfig({
       adminCors: process.env.ADMIN_CORS!,
       authCors: process.env.AUTH_CORS!,
       jwtSecret: process.env.JWT_SECRET,
+      jwtExpiresIn: `${LOGIN_LIFETIME_DAYS}d`,
       cookieSecret: process.env.COOKIE_SECRET,
     },
     // Admin sessions in Redis survive a backend restart (in memory, every

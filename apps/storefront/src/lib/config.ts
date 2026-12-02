@@ -1,5 +1,5 @@
 import { getLocaleHeader } from "@lib/util/get-locale-header"
-import { getClientIp } from "@lib/data/request-meta"
+import { clearRejectedLogin, getClientIp } from "@lib/data/request-meta"
 import Medusa, { FetchArgs, FetchInput } from "@medusajs/js-sdk"
 
 const isServer = typeof window === "undefined"
@@ -50,5 +50,22 @@ sdk.client.fetch = async <T>(
     ...init,
     headers: newHeaders,
   }
-  return originalFetch(input, init)
+  try {
+    return await originalFetch(input, init)
+  } catch (error) {
+    // Only the backend's generic login rejection — not, say, a wrong OTP.
+    const { status, message } = (error ?? {}) as {
+      status?: number
+      message?: string
+    }
+    if (
+      isServer &&
+      status === 401 &&
+      message === "Unauthorized" &&
+      "authorization" in newHeaders
+    ) {
+      await clearRejectedLogin()
+    }
+    throw error
+  }
 }

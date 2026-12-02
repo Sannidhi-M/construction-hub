@@ -1,6 +1,30 @@
 import "server-only"
 import { cookies as nextCookies } from "next/headers"
 
+// How long a customer stays logged in: the login cookie's lifetime. Must
+// match the backend's LOGIN_LIFETIME_DAYS (apps/backend/medusa-config.ts),
+// which sets how long the login token itself is valid;
+// scripts/check-synced-lists.js checks they match.
+export const LOGIN_LIFETIME_DAYS = 14
+
+/**
+ * Whether a login token is past its expiry. Reads the token's own `exp`
+ * claim without verifying it — the backend still verifies every token; this
+ * only stops the site from treating an expired login as logged in (it would
+ * show the visitor as signed in while every action failed "Unauthorized").
+ */
+const isTokenExpired = (token: string): boolean => {
+  try {
+    const payload = JSON.parse(
+      Buffer.from(token.split(".")[1], "base64url").toString("utf8")
+    ) as { exp?: number }
+    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()
+  } catch {
+    // Not a readable JWT: let the backend decide.
+    return false
+  }
+}
+
 export const getAuthHeaders = async (): Promise<
   { authorization: string } | Record<string, never>
 > => {
@@ -8,7 +32,7 @@ export const getAuthHeaders = async (): Promise<
     const cookies = await nextCookies()
     const token = cookies.get("_medusa_jwt")?.value
 
-    if (!token) {
+    if (!token || isTokenExpired(token)) {
       return {}
     }
 
@@ -58,7 +82,7 @@ export const getCacheOptions = async (
 export const setAuthToken = async (token: string) => {
   const cookies = await nextCookies()
   cookies.set("_medusa_jwt", token, {
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: 60 * 60 * 24 * LOGIN_LIFETIME_DAYS,
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",

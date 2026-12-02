@@ -1,6 +1,6 @@
 # Deployment & hosting plan — Construct Mitra
 
-Decided 2026-11-23, revised the same day after review. Status: Mac rehearsal run 2026-11-24 (findings below); deploy/rollback script run pending a commit. Step-by-step runbook: `docs/DEPLOYMENT.md`.
+Decided 2026-11-23, revised the same day after review. Status: Mac rehearsal complete 2026-11-24 (findings below), including deploy.sh and both rollback paths. Next: buy the VPS and follow docs/DEPLOYMENT.md section 2. Step-by-step runbook: `docs/DEPLOYMENT.md`.
 
 ## Context
 The store runs only on the owner's Mac today: local Postgres, local Redis, photos in

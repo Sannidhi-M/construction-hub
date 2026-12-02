@@ -64,7 +64,12 @@ echo "== 3/4: storefront build (syntax/compile check) =="
 # React 19 next to the repo's React 18 that `next` itself loads) — fixed by
 # pinning the storefront to the root's React 18.3.1, see docs/PROGRESS.md. So
 # now a compile error AND a prerender error both fail this check.
-build_log=$(cd apps/storefront && npx next build 2>&1 || true)
+# Own output folder (NEXT_DIST_DIR, see next.config.js): building into .next
+# would break a `next dev` that's running at the same time.
+# Next also rewrites next-env.d.ts to point at that folder; put it back after.
+next_env_backup=$(cat apps/storefront/next-env.d.ts)
+build_log=$(cd apps/storefront && NEXT_DIST_DIR=.next-check npx next build 2>&1 || true)
+printf '%s\n' "$next_env_backup" > apps/storefront/next-env.d.ts
 echo "$build_log" > /tmp/storefront-build.log
 if ! echo "$build_log" | grep -q "Compiled successfully"; then
   echo "FAIL: storefront failed to compile (real syntax/parse error)"

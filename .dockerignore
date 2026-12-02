@@ -4,6 +4,7 @@
 .git
 **/node_modules
 **/.next
+**/.next-check
 **/.medusa
 **/.turbo
 **/.env

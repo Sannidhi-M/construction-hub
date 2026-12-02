@@ -12,6 +12,10 @@ const S3_PATHNAME = process.env.MEDUSA_CLOUD_S3_PATHNAME
  * @type {import('next').NextConfig}
  */
 const nextConfig = {
+  // Build output folder. scripts/check.sh builds into its own folder so it
+  // never overwrites the .next a running `next dev` is using (that broke
+  // every page of the dev server until it was restarted).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   reactStrictMode: true,
   logging: {
     fetches: {
