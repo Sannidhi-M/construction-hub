@@ -3,6 +3,7 @@ import { listProducts } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { HttpTypes } from "@medusajs/types"
 import ShopCard from "../shop-card"
+import { cartLinesByVariant } from "@lib/util/product-variants"
 
 // Two rows of the four-across catalog grid.
 const MAX_RELATED = 8
@@ -51,12 +52,7 @@ export default async function RelatedProducts({
 
   // Same cards as /store, so a product already in the cart shows its stepper.
   const cart = await retrieveCart()
-  const cartItemsByVariant = new Map(
-    (cart?.items ?? []).map((item) => [
-      item.variant_id,
-      { lineItemId: item.id, quantity: item.quantity },
-    ])
-  )
+  const cartLines = cartLinesByVariant(cart)
 
   return (
     <div className="product-page-constraint">
@@ -70,7 +66,7 @@ export default async function RelatedProducts({
             key={related.id}
             product={related}
             region={region}
-            cartItem={cartItemsByVariant.get(related.variants?.[0]?.id ?? "")}
+            cartLines={cartLines}
           />
         ))}
       </div>

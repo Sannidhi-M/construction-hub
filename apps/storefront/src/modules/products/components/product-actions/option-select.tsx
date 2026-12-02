@@ -1,4 +1,5 @@
 import { HttpTypes } from "@medusajs/types"
+import { sortedOptionValues } from "@lib/util/product-variants"
 import { clx } from "@modules/common/components/ui"
 import React from "react"
 
@@ -19,7 +20,7 @@ const OptionSelect: React.FC<OptionSelectProps> = ({
   "data-testid": dataTestId,
   disabled,
 }) => {
-  const filteredOptions = (option.values ?? []).map((v) => v.value)
+  const filteredOptions = sortedOptionValues(option)
 
   return (
     <div className="flex flex-col gap-y-3">

@@ -3,6 +3,7 @@ import { listProductsWithSort } from "@lib/data/products"
 import { getRegion } from "@lib/data/regions"
 import { OptionValueIds } from "@lib/util/product-option-filters"
 import ShopCard from "@modules/products/components/shop-card"
+import { cartLinesByVariant } from "@lib/util/product-variants"
 import { Pagination } from "@modules/store/components/pagination"
 import { SortOptions } from "@modules/store/components/refinement-list/sort-products"
 
@@ -84,12 +85,7 @@ export default async function PaginatedProducts({
   }
 
   const cart = await retrieveCart()
-  const cartItemsByVariant = new Map(
-    (cart?.items ?? []).map((item) => [
-      item.variant_id,
-      { lineItemId: item.id, quantity: item.quantity },
-    ])
-  )
+  const cartLines = cartLinesByVariant(cart)
 
   return (
     <>
@@ -102,7 +98,7 @@ export default async function PaginatedProducts({
             key={p.id}
             product={p}
             region={region}
-            cartItem={cartItemsByVariant.get(p.variants?.[0]?.id ?? "")}
+            cartLines={cartLines}
           />
         ))}
       </div>

@@ -3,6 +3,12 @@
 import { addToCart, deleteLineItem, updateLineItem } from "@lib/data/cart"
 import { SITE_NAME, SITE_PHONE, SITE_PHONE_TEL, whatsappUrl } from "@lib/constants"
 import { getProductPrice } from "@lib/util/get-product-price"
+import {
+  CartLine,
+  initialOptionSelection,
+  isVariantInStock,
+  optionsAsKeymap,
+} from "@lib/util/product-variants"
 import { convertToLocale } from "@lib/util/money"
 import { useIntersection } from "@lib/hooks/use-in-view"
 import { HttpTypes } from "@medusajs/types"
@@ -20,9 +26,6 @@ import ProductPrice from "../product-price"
 import MobileActions from "./mobile-actions"
 import { useRouter } from "next/navigation"
 
-// A variant's line in the customer's cart, if it is already there.
-type CartLine = { lineItemId: string; quantity: number }
-
 type ProductActionsProps = {
   product: HttpTypes.StoreProduct
   region: HttpTypes.StoreRegion
@@ -30,15 +33,6 @@ type ProductActionsProps = {
   // The customer's cart lines by variant id, so a product already in the cart
   // opens showing its quantity stepper (as on the /store cards).
   cartLines?: Record<string, CartLine>
-}
-
-const optionsAsKeymap = (
-  variantOptions: HttpTypes.StoreProductVariant["options"]
-) => {
-  return variantOptions?.reduce((acc: Record<string, string>, varopt) => {
-    if (varopt.option_id) acc[varopt.option_id] = varopt.value
-    return acc
-  }, {})
 }
 
 export default function ProductActions({
@@ -50,14 +44,12 @@ export default function ProductActions({
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  // A single-variant product has nothing to choose, so it starts with its one
-  // variant selected (also in the server-rendered HTML, so the page doesn't
-  // flash a disabled "Select options" button before it loads).
+  // Start with whatever needs no choice: a single-variant product's one
+  // variant, or single-value options like steel's "Per Kg" (also in the
+  // server-rendered HTML, so the page doesn't flash a disabled "Select
+  // options" button before it loads).
   const [options, setOptions] = useState<Record<string, string | undefined>>(
-    () =>
-      product.variants?.length === 1
-        ? optionsAsKeymap(product.variants[0].options) ?? {}
-        : {}
+    () => initialOptionSelection(product)
   )
   const [isAdding, setIsAdding] = useState(false)
   const [lines, setLines] = useState<Record<string, CartLine>>(cartLines ?? {})
@@ -152,10 +144,7 @@ export default function ProductActions({
   // has none (bulk materials sold by negotiated load): offer a quote instead.
   const priceOnRequest = !cheapestPrice || (!!selectedVariant && !variantPrice)
 
-  const anyInStock = (product.variants ?? []).some(
-    (v) =>
-      !v.manage_inventory || v.allow_backorder || (v.inventory_quantity ?? 0) > 0
-  )
+  const anyInStock = (product.variants ?? []).some(isVariantInStock)
 
   const line = selectedVariant ? lines[selectedVariant.id] : undefined
 

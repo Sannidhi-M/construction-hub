@@ -73,6 +73,21 @@ export const getCacheOptions = async (
   return { tags: [`${cacheTag}`] }
 }
 
+// Catalog data (products, categories, collections, variants) is edited in the
+// Admin, which has no way to clear the storefront's cache, and nothing here
+// revalidates these tags. Without an expiry, a cached product list never
+// refreshes: an Admin price or stock change wouldn't reach the shop until the
+// next deploy, while checkout charged the new price. Cached copies expire
+// after this long instead.
+export const CATALOG_REVALIDATE_SECONDS = 60
+
+export const getCatalogCacheOptions = async (
+  tag: string
+): Promise<{ tags?: string[]; revalidate: number }> => ({
+  ...(await getCacheOptions(tag)),
+  revalidate: CATALOG_REVALIDATE_SECONDS,
+})
+
 // `sameSite: "lax"` rather than `"strict"`: the customer returns from a
 // redirect-based payment method (iDEAL, Bancontact, ...) via a cross-site
 // top-level navigation. A "strict" cookie is withheld on that navigation, so

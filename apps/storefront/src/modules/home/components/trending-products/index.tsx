@@ -3,6 +3,7 @@ import { retrieveCart } from "@lib/data/cart"
 import { listProducts } from "@lib/data/products"
 import { Heading } from "@modules/common/components/ui"
 import ShopCard from "@modules/products/components/shop-card"
+import { cartLinesByVariant } from "@lib/util/product-variants"
 
 /**
  * One representative product per category, not hardcoded IDs — so this
@@ -30,7 +31,10 @@ const TrendingProducts = async ({
           queryParams: {
             category_id: category.id,
             limit: 1,
-            fields: "*variants.calculated_price",
+            // The card needs each variant's options and stock to offer
+            // sizes (steel diameters, Sand loads) and to know what's in stock.
+            fields:
+              "*variants.calculated_price,+variants.inventory_quantity,*variants.options",
           },
         })
 
@@ -44,12 +48,7 @@ const TrendingProducts = async ({
   }
 
   const cart = await retrieveCart()
-  const cartItemsByVariant = new Map(
-    (cart?.items ?? []).map((item) => [
-      item.variant_id,
-      { lineItemId: item.id, quantity: item.quantity },
-    ])
-  )
+  const cartLines = cartLinesByVariant(cart)
 
   return (
     <div className="mb-8">
@@ -65,7 +64,7 @@ const TrendingProducts = async ({
             key={product.id}
             product={product}
             region={region}
-            cartItem={cartItemsByVariant.get(product.variants?.[0]?.id ?? "")}
+            cartLines={cartLines}
           />
         ))}
       </div>
