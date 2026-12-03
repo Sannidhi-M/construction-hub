@@ -24,9 +24,8 @@ const sections: LegalSection[] = [
         </p>
         <p>
           If you do not agree, please do not use the site. We may update these
-          terms from time to time; the &ldquo;Last updated&rdquo; date above
-          shows the current version, and continued use after a change means you
-          accept it.
+          terms from time to time; the version on this page is the current
+          one, and continued use after a change means you accept it.
         </p>
       </>
     ),
@@ -322,7 +321,6 @@ export default function TermsPage() {
     <LegalPage
       title="Terms & Conditions"
       description="The terms that apply when you buy materials, book labour or request engineering services."
-      lastUpdated="31 October 2026"
       sections={sections}
     />
   )

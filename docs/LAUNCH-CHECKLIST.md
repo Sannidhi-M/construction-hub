@@ -1,6 +1,6 @@
 # Launch checklist
 
-What is still needed before Construct Mitra runs as a real business. The code for these pages and features exists; most items are business details, compliance and settings. Tick items off here as they are done.
+What is still needed before Construct Mitra runs as a real business. The code for these pages and features exists; most items are business details, compliance and settings. Remove items from here once they are done.
 
 ## Business details and compliance
 
@@ -9,8 +9,7 @@ What is still needed before Construct Mitra runs as a real business. The code fo
 - [ ] **Lawyer review** of all legal pages, especially Labour Terms and Engineering Terms (liability), and the free-service paragraph in the Engineering Terms.
 - [ ] **GST invoice.** The Terms promise a tax invoice on every order. It has not been verified that the site can produce or download one.
 - [ ] **User-side licences.** GST registration, contract labour licence (Contract Labour Act), Shop and Establishment licence, payment-gateway KYC if a gateway is added.
-- [ ] **Homepage claim "verified and background-checked"** (`apps/storefront/src/modules/home/components/labour-preview/index.tsx`). Workers have no ID checks yet. On hold: remove or make true.
-- [ ] **Policy defaults to confirm:** refund timings (48h damage report, labour free cancellation over 24h, refund starts in 3 days and arrives in 5-7), quote validity (30 days), revisions, delivery terms, free-delivery rule, and what the free engineering service includes (plot size, revisions).
+- [ ] **Policy defaults to confirm:** refund timings (labour free cancellation over 24h, refund starts in 3 days and arrives in 5-7), revisions, delivery terms, free-delivery rule, and what the free engineering service includes (plot size, revisions).
 
 ## Real SMS for OTP login
 
@@ -24,10 +23,7 @@ Login currently uses Firebase Phone Auth. Only test phone numbers work freely: a
 
 - [ ] **Production URL.** Set `NEXT_PUBLIC_BASE_URL` to the real https domain, or the sitemap and robots point at localhost.
 - [ ] **Secrets.** Real `JWT_SECRET` and `COOKIE_SECRET` in the backend env.
-- [x] **Redis for sessions and events.** Done in code (2026-11-24): `medusa-config.ts` registers Redis sessions, event bus, workflow engine and locking whenever `REDIS_URL` is set; production runs Redis in Docker (`deploy/docker-compose.yml`).
-- [x] **File storage.** Decided (2026-11-24, `docs/DEPLOYMENT-PLAN.md`): photos stay on the server's disk in a persistent Docker volume, backed up nightly; private files (CSV exports) are kept outside the public folder. Existing photo addresses are rewritten once with `deploy/rewrite-file-urls.sh`. Move to S3-compatible storage later only if the store outgrows one server.
-- [ ] **Deploy.** Follow `docs/DEPLOYMENT.md`: rehearsal on the Mac, then the server.
-- [ ] **CORS.** Set automatically from the domains in `deploy/.env` (`deploy/docker-compose.yml`).
+- [ ] **Deploy.** Follow `docs/DEPLOYMENT.md` section 2 (the Mac rehearsal is done).
 
 ## Checks
 

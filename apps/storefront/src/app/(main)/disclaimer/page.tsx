@@ -169,7 +169,6 @@ export default function DisclaimerPage() {
     <LegalPage
       title="Disclaimer"
       description="Important limits on the information, estimates and services offered on this site."
-      lastUpdated="3 November 2026"
       sections={sections}
     />
   )

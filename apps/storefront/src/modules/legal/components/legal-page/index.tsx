@@ -1,6 +1,6 @@
 import { ReactNode } from "react"
 import PlatformBanner from "@modules/common/components/platform-banner"
-import { Heading, Text } from "@modules/common/components/ui"
+import { Heading } from "@modules/common/components/ui"
 
 export type LegalSection = {
   // Anchor id for the table of contents.
@@ -12,8 +12,6 @@ export type LegalSection = {
 type LegalPageProps = {
   title: string
   description: string
-  // Shown as "Last updated"; bump it whenever the policy text changes.
-  lastUpdated: string
   sections: LegalSection[]
 }
 
@@ -25,7 +23,6 @@ type LegalPageProps = {
 const LegalPage = ({
   title,
   description,
-  lastUpdated,
   sections,
 }: LegalPageProps) => {
   return (
@@ -33,11 +30,7 @@ const LegalPage = ({
       <PlatformBanner eyebrow="Legal" title={title} description={description} />
       <div className="content-container py-10">
         <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-6 small:p-8 max-w-4xl mx-auto">
-          <Text className="text-sm text-ui-fg-subtle">
-            Last updated: {lastUpdated}
-          </Text>
-
-          <nav aria-label="Contents" className="mt-6 mb-8">
+          <nav aria-label="Contents" className="mb-8">
             <Heading level="h2" className="text-lg font-bold text-gray-900 mb-2">
               Contents
             </Heading>

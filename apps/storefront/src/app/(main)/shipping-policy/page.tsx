@@ -121,8 +121,7 @@ const sections: LegalSection[] = [
           may return and a re-delivery charge may apply.
         </li>
         <li>
-          Cash on Delivery orders must be paid in full on delivery, and may be
-          limited to certain orders or areas.
+          Cash on Delivery orders must be paid in full on delivery.
         </li>
       </ul>
     ),
@@ -134,7 +133,7 @@ const sections: LegalSection[] = [
       <p>
         Check the quantity, brand and condition of the goods when they arrive,
         before the delivery person leaves if you can. If something is wrong,
-        note it on the delivery slip, take photos, and report it within 48 hours
+        note it on the delivery slip, take photos, and report it within 24 hours
         as described in our Refund &amp; Cancellation Policy. Risk in the goods
         passes to you on delivery.
       </p>
@@ -170,7 +169,6 @@ export default function ShippingPolicyPage() {
     <LegalPage
       title="Shipping & Delivery Policy"
       description="Where we deliver, how long it takes, delivery charges, and what to check when your materials arrive."
-      lastUpdated="31 October 2026"
       sections={sections}
     />
   )

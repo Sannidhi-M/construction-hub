@@ -69,7 +69,7 @@ const sections: LegalSection[] = [
         </li>
         <li>
           A quote is an estimate based on the information and drawings you gave
-          us. It is valid for <strong>30 days</strong> unless it says otherwise,
+          us. It is valid for <strong>15 days</strong> unless it says otherwise,
           after which prices (especially for materials) may change.
         </li>
         <li>
@@ -284,7 +284,6 @@ export default function EngineeringTermsPage() {
     <LegalPage
       title="Engineering Services Terms"
       description="The terms for design, estimation, construction and installation work: quotes, payments, revisions, approvals and handover."
-      lastUpdated="4 November 2026"
       sections={sections}
     />
   )

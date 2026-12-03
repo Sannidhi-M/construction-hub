@@ -133,7 +133,6 @@ export default function CookiePolicyPage() {
     <LegalPage
       title="Cookie Policy"
       description="The cookies we use to keep you signed in and remember your cart, and how to control them."
-      lastUpdated="4 November 2026"
       sections={sections}
     />
   )

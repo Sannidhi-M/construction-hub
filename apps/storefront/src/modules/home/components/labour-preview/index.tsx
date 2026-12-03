@@ -25,7 +25,7 @@ const LabourPreview = async ({
         <SectionHeading
           eyebrow="Platform 2"
           title="Labour & Manpower"
-          description="Skilled workers available on hourly or daily basis, verified and background-checked."
+          description="Skilled workers available on hourly or daily basis."
           viewAllHref="/labour"
         />
         <LabourBookingGrid

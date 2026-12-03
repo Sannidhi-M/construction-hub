@@ -75,7 +75,7 @@ const questions: { q: string; a: ReactNode }[] = [
     a: (
       <>
         Send a quote request. It is free and has no obligation. Our team
-        contacts you, and the quote we send is valid for 30 days. See the{" "}
+        contacts you, and the quote we send is valid for 15 days. See the{" "}
         {link("/engineering-terms", "Engineering Services Terms")}.
       </>
     ),

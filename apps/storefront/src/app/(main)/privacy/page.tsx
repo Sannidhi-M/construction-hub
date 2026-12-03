@@ -222,9 +222,9 @@ const sections: LegalSection[] = [
     title: "Changes to this policy",
     content: (
       <p>
-        We may update this policy. The &ldquo;Last updated&rdquo; date above
-        shows the current version. For material changes we will take extra steps
-        to tell you, such as a notice on the site.
+        We may update this policy. The version on this page is the current
+        one. For material changes we will take extra steps to tell you, such as
+        a notice on the site.
       </p>
     ),
   },
@@ -247,7 +247,6 @@ export default function PrivacyPage() {
     <LegalPage
       title="Privacy Policy"
       description="What personal information we collect, why we collect it, and the choices you have."
-      lastUpdated="31 October 2026"
       sections={sections}
     />
   )

@@ -138,7 +138,6 @@ export default function GrievancePage() {
     <LegalPage
       title="Grievance Redressal"
       description="How to raise a complaint, who handles it, and how quickly we respond."
-      lastUpdated="4 November 2026"
       sections={sections}
     />
   )

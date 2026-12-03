@@ -139,6 +139,10 @@ const formatHours = (hours: number) => {
   return `${label} hour${rounded === 1 ? "" : "s"}`
 }
 
+// Shown under the estimate on both steps (Labour Terms, "Rates and payment").
+const LABOUR_ONLY_NOTE =
+  "* Labour charges only. Tools, equipment or materials, if we supply them, are charged extra."
+
 const digitsOnly = (value: string) => value.replace(/\D/g, "").slice(0, 10)
 
 // Looks like the form's other inputs; opens the booking calendar below.
@@ -825,9 +829,12 @@ const BookingModal = ({
               </div>
             </div>
 
-            <Text className="txt-large-plus text-brand-600 bg-brand-50 border border-brand-100 rounded-md px-4 py-3">
-              Estimated total: ₹{estimatedTotal}
-            </Text>
+            <div>
+              <Text className="txt-large-plus text-brand-600 bg-brand-50 border border-brand-100 rounded-md px-4 py-3">
+                Estimated total*: ₹{estimatedTotal}
+              </Text>
+              <Text className="txt-small font-medium text-brand-700 mt-1">{LABOUR_ONLY_NOTE}</Text>
+            </div>
 
             <ErrorMessage error={error} variant="banner" data-testid="booking-details-error" />
             <Button
@@ -884,10 +891,13 @@ const BookingModal = ({
                 </label>
               ))}
             </div>
-            <Text className="txt-large-plus text-brand-600 bg-brand-50 border border-brand-100 rounded-md px-4 py-3">
-              Estimated total:{" "}
-              {convertToLocale({ amount: estimatedTotal, currency_code: "inr" })}
-            </Text>
+            <div>
+              <Text className="txt-large-plus text-brand-600 bg-brand-50 border border-brand-100 rounded-md px-4 py-3">
+                Estimated total*:{" "}
+                {convertToLocale({ amount: estimatedTotal, currency_code: "inr" })}
+              </Text>
+              <Text className="txt-small font-medium text-brand-700 mt-1">{LABOUR_ONLY_NOTE}</Text>
+            </div>
             <ErrorMessage error={error} variant="banner" data-testid="booking-payment-error" />
             <Button
               onClick={handleSubmit}

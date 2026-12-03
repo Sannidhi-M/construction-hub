@@ -60,6 +60,12 @@ const sections: LegalSection[] = [
           dates or hours you selected.
         </li>
         <li>
+          <strong>Rates cover the workers&apos; labour only.</strong> Tools,
+          equipment and materials are not included. If we supply any of them
+          for your job, they are charged extra, and we tell you the amount
+          before they are used.
+        </li>
+        <li>
           If work runs longer than booked, or more days are needed, the extra
           time is charged at the same rate once you agree to it.
         </li>
@@ -135,7 +141,7 @@ const sections: LegalSection[] = [
   },
   {
     id: "safety",
-    title: "Safety, accidents and insurance",
+    title: "Safety and accidents",
     content: (
       <ul>
         <li>
@@ -167,10 +173,6 @@ const sections: LegalSection[] = [
         <ul>
           <li>
             cancelling more than 24 hours before the start time is free;
-          </li>
-          <li>
-            within 24 hours of the start, up to one day&apos;s wages per worker may
-            be charged;
           </li>
           <li>
             if workers arrive and cannot start because the site is not ready or
@@ -238,7 +240,6 @@ export default function LabourTermsPage() {
     <LegalPage
       title="Labour Service Terms"
       description="The terms for booking skilled and unskilled workers: confirmation, wages, site safety, cancellation and disputes."
-      lastUpdated="4 November 2026"
       sections={sections}
     />
   )

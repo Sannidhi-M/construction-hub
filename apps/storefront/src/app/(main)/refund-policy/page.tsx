@@ -55,7 +55,7 @@ const sections: LegalSection[] = [
       <>
         <p>
           Please check the goods when they arrive, ideally before the delivery
-          person leaves. Report a problem within <strong>48 hours</strong> of
+          person leaves. Report a problem within <strong>24 hours</strong> of
           delivery with your order number and clear photos.
         </p>
         <ul>
@@ -65,8 +65,17 @@ const sections: LegalSection[] = [
             return transport.
           </li>
           <li>
-            <strong>Short quantity:</strong> we will deliver the missing
-            quantity or refund its value.
+            <strong>Short quantity:</strong> count or check the goods while the
+            delivery person is there and have the shortfall noted on the
+            delivery slip, or report it within 24 hours with photos or a video
+            showing all the delivered goods before any of them are used.
+            Materials delivered by the load (such as sand and aggregate) must be
+            checked before the vehicle leaves. We check every claim against our
+            loading and dispatch records (and the weighbridge slip, where there
+            is one). If the shortfall is confirmed, we will deliver the missing
+            quantity or refund its value. Claims for goods that have already
+            been used, moved or mixed with other stock cannot be checked and are
+            not accepted.
           </li>
           <li>
             <strong>Change of mind:</strong> bulk construction materials are not
@@ -92,11 +101,6 @@ const sections: LegalSection[] = [
           of charge for a full refund.
         </li>
         <li>
-          <strong>Within 24 hours of the start time:</strong> a cancellation
-          charge of up to one day&apos;s wages per booked worker may apply, as
-          workers will already be set aside for you.
-        </li>
-        <li>
           <strong>No-show or site not ready:</strong> if workers arrive and
           cannot start because of the site, access or your instructions, the
           day&apos;s wages are charged.
@@ -104,10 +108,6 @@ const sections: LegalSection[] = [
         <li>
           <strong>If we cannot supply workers</strong> or cancel for any reason
           of our own, you receive a full refund of what you paid.
-        </li>
-        <li>
-          If you end a booking early, you pay for the days or hours already
-          worked and are refunded the unused balance.
         </li>
       </ul>
     ),
@@ -196,7 +196,6 @@ export default function RefundPolicyPage() {
     <LegalPage
       title="Refund & Cancellation Policy"
       description="How to cancel an order, booking or quote, and when and how refunds are paid."
-      lastUpdated="31 October 2026"
       sections={sections}
     />
   )
