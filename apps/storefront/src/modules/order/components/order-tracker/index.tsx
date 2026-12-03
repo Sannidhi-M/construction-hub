@@ -47,8 +47,8 @@ const confirmedHint = (
     return "We're verifying your payment"
   }
   return paymentMethod === "cod"
-    ? "Confirmed — pay cash on delivery"
-    : "Payment verified — your order is confirmed"
+    ? "Confirmed - pay cash on delivery"
+    : "Payment verified - your order is confirmed"
 }
 
 const OrderTracker = ({

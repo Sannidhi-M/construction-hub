@@ -38,15 +38,15 @@ const sections: LegalSection[] = [
         <p>{SITE_NAME} provides three kinds of service:</p>
         <ul>
           <li>
-            <strong>Construction materials</strong> &mdash; cement, steel,
+            <strong>Construction materials</strong> - cement, steel,
             aggregates, bricks and similar products sold for delivery.
           </li>
           <li>
-            <strong>Labour &amp; manpower</strong> &mdash; booking of skilled
+            <strong>Labour &amp; manpower</strong> - booking of skilled
             and unskilled workers for a site, for a stated period.
           </li>
           <li>
-            <strong>Engineering services</strong> &mdash; quotes and delivery of
+            <strong>Engineering services</strong> - quotes and delivery of
             design, estimation and related engineering work.
           </li>
         </ul>
@@ -300,7 +300,7 @@ const sections: LegalSection[] = [
         These terms are governed by the laws of India. Courts at{" "}
         {SITE_LOCATION} have jurisdiction over disputes, subject to any rights
         you have as a consumer to approach a consumer forum. Please contact us
-        first &mdash; most issues are resolved quickly without a dispute.
+        first - most issues are resolved quickly without a dispute.
       </p>
     ),
   },

@@ -18,7 +18,7 @@ const OrderDeliveryScheduleWidget = ({
         <Text size="small" className="text-ui-fg-subtle">
           {requestedDate
             ? `Customer requested delivery on ${requestedDate}.`
-            : "No specific date requested — deliver as soon as possible."}
+            : "No specific date requested - deliver as soon as possible."}
         </Text>
       </div>
     </Container>

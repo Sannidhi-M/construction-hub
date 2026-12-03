@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="396 -14 800 800" role="img" aria-label="Construct Mitra">
+  <title>Construct Mitra</title>
+  <g id="roof">
+    <path fill="#111827" d="M432 568 L690 354 L890 478 L832 497 L690 393 L478 545 Z"/>
+    <path fill="none" stroke="#F97415" stroke-width="6" stroke-linejoin="miter" d="M584 478 L690 405 L780 468"/>
+    <g fill="#F97415">
+      <rect x="661" y="458" width="25" height="25"/>
+      <rect x="696" y="458" width="25" height="25"/>
+      <rect x="661" y="493" width="25" height="25"/>
+      <rect x="696" y="493" width="25" height="25"/>
+    </g>
+  </g>
+  <g id="towers">
+    <path fill="#111827" d="M768 360 L812 333 L812 415 L768 388 Z"/>
+    <path fill="none" stroke="#F97415" stroke-width="12" stroke-linejoin="miter" d="M832 470 V280 L918 225 V468"/>
+    <path fill="#111827" d="M938 190 L994 226 V262 L970 275 V458 L938 465 Z"/>
+    <path fill="#111827" d="M985 290 L995 283 L1072 330 V458 L1060 458 V340 L1006 305 V458 L985 460 Z"/>
+  </g>
+  <path id="swoosh" fill="#F97415" d="M672 582 C820 510 1000 455 1110 475 C1150 482 1172 505 1180 536 C1160 512 1130 497 1090 494 C960 488 820 525 672 582 Z"/>
+</svg>

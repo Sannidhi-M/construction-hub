@@ -13,7 +13,7 @@ import { SITE_NAME } from "@lib/constants"
 export const metadata: Metadata = {
   title: SITE_NAME,
   description:
-    "Construction materials, skilled labour, and engineering services — delivered in Davangere.",
+    "Construction materials, skilled labour, and engineering services - delivered in Davangere.",
 }
 
 export default async function Home() {

@@ -68,7 +68,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
             data-testid="order-cod-note"
           >
             <Text className="text-brand-700 txt-medium">
-              Cash on Delivery — pay{" "}
+              Cash on Delivery - pay{" "}
               <span className="font-semibold">
                 {convertToLocale({
                   amount: order.total ?? 0,

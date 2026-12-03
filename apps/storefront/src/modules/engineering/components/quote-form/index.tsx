@@ -326,7 +326,7 @@ const QuoteForm = ({
               </Text>
             ) : (
               <Text className="text-green-600 txt-small mt-1">
-                ✓ Verified — we&apos;ll call you on this number.
+                ✓ Verified - we&apos;ll call you on this number.
               </Text>
             )}
           </>
@@ -398,7 +398,7 @@ const QuoteForm = ({
           placeholder={
             serviceSlug === "other"
               ? "Please describe the service you need, along with plot size, location and anything else we should know."
-              : "Tell us about your project — plot size, location, anything else we should know."
+              : "Tell us about your project - plot size, location, anything else we should know."
           }
           className={`${fieldClass(false)} py-3 resize-y`}
           data-testid="quote-notes-input"

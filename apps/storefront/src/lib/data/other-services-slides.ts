@@ -63,7 +63,7 @@ const content: { slug: string; image: string; imageAlt: string }[] = [
 
 if (content.length !== otherServices.length) {
   throw new Error(
-    `other-services-slides.ts: ${content.length} photos but ${otherServices.length} services in engineering-services.ts — every service needs exactly one photo`
+    `other-services-slides.ts: ${content.length} photos but ${otherServices.length} services in engineering-services.ts - every service needs exactly one photo`
   )
 }
 
@@ -92,7 +92,7 @@ const headings = [
 
 if (headings.length * 2 !== items.length) {
   throw new Error(
-    `other-services-slides.ts: ${headings.length} headings for ${items.length} services — each slide shows two services`
+    `other-services-slides.ts: ${headings.length} headings for ${items.length} services - each slide shows two services`
   )
 }
 

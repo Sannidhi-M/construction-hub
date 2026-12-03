@@ -4,9 +4,9 @@ import { User } from "@medusajs/icons"
 import { retrieveCustomer } from "@lib/data/customer"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import CartButton from "@modules/layout/components/cart-button"
-import LogoMark from "@modules/common/icons/logo-mark"
+import FullLogo from "@modules/common/components/full-logo"
 import NavLinks from "@modules/layout/components/nav-links"
-import { SITE_NAME, SITE_LOCATION, SITE_PHONE } from "@lib/constants"
+import { SITE_LOCATION, SITE_PHONE } from "@lib/constants"
 
 const primaryNavLinks = [
   { label: "Materials", href: "/store" },
@@ -40,10 +40,7 @@ export default async function Nav() {
               className="flex shrink-0 items-center gap-x-2"
               data-testid="nav-store-link"
             >
-              <LogoMark size="30" color="#F97415" />
-              <span className="whitespace-nowrap text-lg small:text-xl font-extrabold text-gray-900 tracking-tight">
-                {SITE_NAME}
-              </span>
+              <FullLogo className="h-12 small:h-14 w-auto shrink-0" />
             </LocalizedClientLink>
           </div>
 

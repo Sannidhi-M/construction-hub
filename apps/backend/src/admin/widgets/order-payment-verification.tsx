@@ -120,7 +120,7 @@ const OrderPaymentVerificationWidget = ({
         <div className="px-6 py-4 flex flex-col gap-y-3">
           <Text size="small" className="text-ui-fg-subtle">
             How will the customer pay for this order? Choose before taking the
-            payment — it sets the wording the customer sees.
+            payment - it sets the wording the customer sees.
           </Text>
           <div className="flex items-center gap-x-2">
             <Select
@@ -152,13 +152,13 @@ const OrderPaymentVerificationWidget = ({
             : hasNoPayment
               ? "This order has no payment recorded yet (typical for phone orders made via Draft Orders). Use Medusa's own \"Mark as paid\" in the Payment section above once the money has arrived."
               : isCod
-                ? "Collect the cash from the customer at delivery, then confirm here — this action captures the payment and cannot be undone from here."
-                : "Check your UPI app/bank statement for this order's payment before confirming — this action captures the payment and cannot be undone from here."}
+                ? "Collect the cash from the customer at delivery, then confirm here - this action captures the payment and cannot be undone from here."
+                : "Check your UPI app/bank statement for this order's payment before confirming - this action captures the payment and cannot be undone from here."}
         </Text>
         {!isCod && !alreadyVerified && customerConfirmedAt && (
           <Text size="small" className="text-ui-fg-subtle">
             Customer marked this as paid on{" "}
-            {new Date(customerConfirmedAt).toLocaleString()} — not yet
+            {new Date(customerConfirmedAt).toLocaleString()} - not yet
             independently verified.
           </Text>
         )}

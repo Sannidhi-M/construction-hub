@@ -51,7 +51,7 @@ class Msg91NotificationService extends AbstractNotificationProviderService {
     if (!this.options_.authKey || !this.options_.flowId) {
       this.logger_.info(
         `[dev] SMS to ${notification.to} (template "${notification.template}"): ` +
-          `${JSON.stringify(notification.data)} — MSG91 not configured, logged instead of sent.`
+          `${JSON.stringify(notification.data)} - MSG91 not configured, logged instead of sent.`
       )
       return {}
     }

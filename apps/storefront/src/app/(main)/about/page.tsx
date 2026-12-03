@@ -2,6 +2,7 @@ import { Metadata } from "next"
 import { ReactNode } from "react"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import PlatformBanner from "@modules/common/components/platform-banner"
+import FullLogo from "@modules/common/components/full-logo"
 import { Button, Heading, Text } from "@modules/common/components/ui"
 import { SITE_LOCATION, SITE_NAME } from "@lib/constants"
 
@@ -30,7 +31,7 @@ const platforms = [
   {
     eyebrow: "Platform 3",
     title: "Engineering Services",
-    text: "Floor plans, 3D elevations, structural drawings, BOQ and cost estimates, valuation, and turnkey construction — plus compound walls, steel work, gates, doors and windows, glazing, waterproofing, roofing and solar heaters.",
+    text: "Floor plans, 3D elevations, structural drawings, BOQ and cost estimates, valuation, and turnkey construction - plus compound walls, steel work, gates, doors and windows, glazing, waterproofing, roofing and solar heaters.",
     href: "/engineering",
     cta: "Get a quote",
   },
@@ -90,6 +91,9 @@ export default function AboutPage() {
       />
 
       <div className="content-container py-10 flex flex-col gap-y-8">
+        <div className="flex justify-center rounded-lg border border-gray-200 bg-white p-8 shadow-sm">
+          <FullLogo className="h-32 small:h-44 w-auto" />
+        </div>
         <Card>
           <Heading level="h2" className="text-2xl font-bold text-gray-900 mb-3">
             Who we are
@@ -102,8 +106,8 @@ export default function AboutPage() {
               engineering advice should be one call, or one website, away.
             </p>
             <p>
-              We bring all three together for homeowners, builders and
-              contractors in and around {SITE_LOCATION}, so you can plan,
+              We bring all three together for homeowners and contractors in
+              and around {SITE_LOCATION}, so you can plan,
               order and track your construction work in one place.
             </p>
           </div>

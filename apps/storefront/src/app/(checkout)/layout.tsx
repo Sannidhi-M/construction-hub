@@ -1,8 +1,7 @@
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 import ChevronDown from "@modules/common/icons/chevron-down"
-import LogoMark from "@modules/common/icons/logo-mark"
+import FullLogo from "@modules/common/components/full-logo"
 import WhatsAppButton from "@modules/layout/components/whatsapp-button"
-import { SITE_NAME } from "@lib/constants"
 
 export default function CheckoutLayout({
   children,
@@ -27,10 +26,7 @@ export default function CheckoutLayout({
             className="flex items-center gap-x-2"
             data-testid="store-link"
           >
-            <LogoMark size="28" color="#F97415" />
-            <span className="text-lg font-extrabold text-gray-900 tracking-tight">
-              {SITE_NAME}
-            </span>
+            <FullLogo className="h-12 w-auto shrink-0" />
           </LocalizedClientLink>
           <div className="flex-1 basis-0" />
         </nav>

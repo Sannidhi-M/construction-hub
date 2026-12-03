@@ -82,7 +82,7 @@ const LabourBookingDetailsTemplate = ({ booking }: { booking: LabourBooking }) =
             data-testid="booking-cod-note"
           >
             <Text className="text-brand-700 txt-medium">
-              Pay in cash when the work is done — estimated{" "}
+              Pay in cash when the work is done - estimated{" "}
               <span className="font-semibold">
                 {convertToLocale({ amount: estimatedTotal, currency_code: "inr" })}
               </span>

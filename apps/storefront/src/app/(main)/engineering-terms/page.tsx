@@ -21,13 +21,13 @@ const sections: LegalSection[] = [
         </p>
         <ul>
           <li>
-            <strong>Design and advisory work</strong> &mdash; floor plans, 3D
+            <strong>Design and advisory work</strong> - floor plans, 3D
             elevations, structural drawings, interior and space planning, BOQ
             and quantity estimation, cost estimation, and property valuation or
             assessment.
           </li>
           <li>
-            <strong>Construction and installation work</strong> &mdash; turnkey
+            <strong>Construction and installation work</strong> - turnkey
             construction and renovation, and works such as precast compound
             walls, steel fabrication, gates and grills, UPVC and aluminium doors
             and windows, glazing, waterproofing, roofing and solar water

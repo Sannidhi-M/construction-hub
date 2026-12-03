@@ -9,7 +9,7 @@ import { SITE_NAME } from "@lib/constants"
 export const metadata: Metadata = {
   title: `Get a Free Quote | ${SITE_NAME}`,
   description:
-    "From architectural drawings to complete home construction — request a free quote from our engineers.",
+    "From architectural drawings to complete home construction - request a free quote from our engineers.",
 }
 
 export default async function QuotePage({
@@ -40,8 +40,8 @@ export default async function QuotePage({
         claimedRequest
           ? "You've already used your one free service."
           : freeClaim
-            ? "Choose any one service — it's on us. Our engineers will call you back to get started."
-            : "From architectural drawings to complete home construction — our engineers handle every stage of your project in Davangere."
+            ? "Choose any one service - it's on us. Our engineers will call you back to get started."
+            : "From architectural drawings to complete home construction - our engineers handle every stage of your project in Davangere."
       }
       services={freeClaim ? freeServices : engineeringServices}
       customer={customer}

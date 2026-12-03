@@ -39,8 +39,8 @@ const Hero = () => {
           <span className="text-brand-500">Delivered Locally.</span>
         </Heading>
         <Text className="text-gray-300 txt-large max-w-xl">
-          Materials, skilled labour, and engineering services — all in one
-          place for builders in {SITE_LOCATION}.
+          Materials, skilled labour, and engineering services - all in one
+          place, for every construction project in {SITE_LOCATION}.
         </Text>
         <div className="flex flex-col xsmall:flex-row gap-4 mt-2">
           <LocalizedClientLink href="/store">

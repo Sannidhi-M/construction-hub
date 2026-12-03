@@ -53,7 +53,7 @@ export default async function initial_data_seed({
     .resolve(Modules.REGION)
     .listRegions({}, { take: 1 });
   if (existingRegions.length) {
-    logger.info("Store data already present — skipping the initial seed.");
+    logger.info("Store data already present - skipping the initial seed.");
     return;
   }
 

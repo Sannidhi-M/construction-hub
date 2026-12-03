@@ -2,7 +2,7 @@ import { listCategories } from "@lib/data/categories";
 import { Text } from "@modules/common/components/ui";
 
 import LocalizedClientLink from "@modules/common/components/localized-client-link";
-import LogoMark from "@modules/common/icons/logo-mark";
+import FullLogo from "@modules/common/components/full-logo";
 import { Envelope, MapPin, Phone } from "@medusajs/icons";
 import {
   SITE_ADDRESS,
@@ -78,8 +78,7 @@ export default async function Footer() {
               href="/"
               className="flex items-center gap-x-2 text-white hover:text-brand-400"
             >
-              <LogoMark size="24" color="#FB8B3D" />
-              <span className="txt-compact-xlarge-plus">{SITE_NAME}</span>
+              <FullLogo tone="inverse" className="h-24 w-auto" />
             </LocalizedClientLink>
             <Text className="txt-small text-gray-400">
               {SITE_LOCATION}&apos;s one-stop platform for construction

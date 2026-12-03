@@ -23,7 +23,7 @@ export default function Error({
     <StatusPage
       code="Oops"
       title="Something went wrong"
-      message="We hit a problem loading this page. Please try again — if it keeps happening, contact us and we'll sort it out."
+      message="We hit a problem loading this page. Please try again - if it keeps happening, contact us and we'll sort it out."
       action={
         <Button variant="primary" size="large" onClick={reset}>
           Try again

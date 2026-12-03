@@ -116,7 +116,7 @@ export default async function LabourBookingConfirmedPage(props: Props) {
                 data-testid="booking-cod-note"
               >
                 <Text className="text-brand-700 txt-medium">
-                  Pay in cash when the work is done — estimated{" "}
+                  Pay in cash when the work is done - estimated{" "}
                   <span className="font-semibold">₹{estimatedTotal}</span>.
                 </Text>
               </div>

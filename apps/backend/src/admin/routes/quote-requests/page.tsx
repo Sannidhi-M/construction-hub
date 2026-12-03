@@ -148,7 +148,7 @@ const QuoteRequestsPage = () => {
                 )}
               </Table.Cell>
               <Table.Cell className="max-w-xs whitespace-pre-wrap">
-                {quoteRequest.notes ?? "—"}
+                {quoteRequest.notes ?? "-"}
               </Table.Cell>
               <Table.Cell>
                 <Badge color={STATUS_COLOR[quoteRequest.status]}>

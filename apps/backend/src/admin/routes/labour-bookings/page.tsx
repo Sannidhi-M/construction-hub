@@ -167,7 +167,7 @@ const LabourBookingsPage = () => {
               <Table.Cell>
                 <Text weight="plus">{booking.service_name}</Text>
                 <Text size="small" className="text-ui-fg-subtle">
-                  {booking.rate_type === "day" ? "Per day" : "Per hour"} — ₹
+                  {booking.rate_type === "day" ? "Per day" : "Per hour"} - ₹
                   {booking.rate_amount}
                 </Text>
               </Table.Cell>

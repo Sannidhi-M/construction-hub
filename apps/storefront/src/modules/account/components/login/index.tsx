@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation"
 import { LOGIN_VIEW } from "@modules/account/templates/login-template"
 import PhoneLogin from "@modules/account/components/phone-login"
 import { Button, Text } from "@modules/common/components/ui"
+import FullLogo from "@modules/common/components/full-logo"
 
 type Props = {
   setCurrentView: (view: LOGIN_VIEW) => void
@@ -19,6 +20,7 @@ const Login = ({ setCurrentView }: Props) => {
       className="max-w-sm w-full flex flex-col items-center"
       data-testid="login-page"
     >
+      <FullLogo className="h-24 w-auto mb-6" />
       <h1 className="text-large-semi uppercase mb-6">Welcome back</h1>
       <p className="text-center text-base-regular text-ui-fg-base mb-8">
         Sign in to access an enhanced shopping experience.

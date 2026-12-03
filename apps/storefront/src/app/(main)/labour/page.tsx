@@ -22,7 +22,7 @@ export default async function LabourPage() {
       <PlatformBanner
         eyebrow="Platform 2"
         title="Labour & Manpower"
-        description="Skilled workers, booked your way. Pick a service, choose per-day or per-hour, and book in minutes — verified workers, delivered to your site."
+        description="Skilled workers, booked your way. Pick a service, choose per-day or per-hour, and book in minutes - verified workers, delivered to your site."
       />
       <div className="content-container py-10">
         {labourServices.length > 0 ? (
