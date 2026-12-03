@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
+import { Calendar } from "@medusajs/icons"
 import Modal from "@modules/common/components/modal"
 import PhoneLogin from "@modules/account/components/phone-login"
 import ErrorMessage from "@modules/checkout/components/error-message"
@@ -12,7 +13,19 @@ import { LabourService } from "@lib/data/labour-services"
 import { createLabourBooking } from "@lib/data/labour-bookings"
 import { completePhoneSignup, emailBlocksSignup } from "@lib/data/customer"
 import { checkPincodeServiceable } from "@lib/data/delivery-area"
-import { MAX_WORKERS_PER_BOOKING } from "@lib/util/labour-booking"
+import {
+  BOOKING_SLOT_MINUTES,
+  MAX_WORKERS_PER_BOOKING,
+  addDays,
+  countWorkingDays,
+  isWeekend,
+  latestBookingEndDate,
+  nextWorkingDay,
+  parseIsoDate,
+  spansWeekend,
+  toIsoDate,
+} from "@lib/util/labour-booking"
+import BookingCalendar from "@modules/labour/components/booking-calendar"
 import { splitFullName } from "@lib/util/split-full-name"
 import { EMAIL_TAKEN_MESSAGE, isValidEmail } from "@lib/util/email"
 import { convertToLocale } from "@lib/util/money"
@@ -22,38 +35,22 @@ type RateType = "day" | "hour"
 type PaymentChoice = "upi" | "cod"
 type Step = "details" | "verify" | "payment"
 
-const toIsoDate = (date: Date) => {
-  const y = date.getFullYear()
-  const m = String(date.getMonth() + 1).padStart(2, "0")
-  const d = String(date.getDate()).padStart(2, "0")
-  return `${y}-${m}-${d}`
-}
-
-// Same 8:30 AM same-day cutoff as the backend's authoritative check — this
-// is a fast UX hint only, not the real gate (see create-labour-booking.ts).
+// Same 8:30 AM same-day cutoff and no-weekend rule as the backend's
+// authoritative check — this is a fast UX hint only, not the real gate (see
+// create-labour-booking.ts).
 const earliestDayDate = () => {
   const now = new Date()
   const today = toIsoDate(now)
   const pastCutoff = now.getHours() > 8 || (now.getHours() === 8 && now.getMinutes() >= 30)
-  if (!pastCutoff) {
-    return today
-  }
-  const tomorrow = new Date(now)
-  tomorrow.setDate(tomorrow.getDate() + 1)
-  return toIsoDate(tomorrow)
+  return nextWorkingDay(pastCutoff ? addDays(today, 1) : today)
 }
 
-const daysBetween = (start: string, end: string) => {
-  const ms = new Date(`${end}T00:00:00`).getTime() - new Date(`${start}T00:00:00`).getTime()
-  return Math.max(1, Math.round(ms / (1000 * 60 * 60 * 24)) + 1)
+// Saturdays and Sundays inside a per-day range aren't worked or charged.
+const formatDays = (start: string, end: string) => {
+  const days = countWorkingDays(start, end)
+  const label = `${days} day${days === 1 ? "" : "s"}`
+  return spansWeekend(start, end) ? `${label} (Sat/Sun off)` : label
 }
-
-const formatDays = (days: number) => `${days} day${days === 1 ? "" : "s"}`
-
-// Per-hour bookings have no daily cutoff — only the "at least 1 hour from
-// now" rule (enforced authoritatively on the backend). So, unlike the
-// day-type date picker, today is always a selectable date here.
-const todayDate = () => toIsoDate(new Date())
 
 // Same 1-hour-lead-time rule as the backend's authoritative check — this is
 // a fast UX hint only, not the real gate (see create-labour-booking.ts).
@@ -72,16 +69,23 @@ const BUSINESS_END = "17:00"
 const isWithinBusinessHours = (start: string, end: string) =>
   !!start && !!end && start >= BUSINESS_START && end <= BUSINESS_END
 
+const toMinutes = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number)
+  return hours * 60 + minutes
+}
+
 // A native <input type="time"> ignores min/max/step once its own picker UI
 // opens (as seen live — Chrome's hour/minute/AM-PM columns scroll freely
-// through the whole day), so the business-hours + 15-minute-increment
+// through the whole day), so the business-hours + half-hour-increment
 // constraint is only reliably enforced by replacing it with an explicit
-// list of selectable times: "9:00 AM", "9:15 AM", … "5:00 PM".
+// list of selectable times: "9:00 AM", "9:30 AM", … "5:00 PM".
 const TIME_OPTIONS = (() => {
   const options: { value: string; label: string }[] = []
-  const startMinutes = 9 * 60
-  const endMinutes = 17 * 60
-  for (let minutes = startMinutes; minutes <= endMinutes; minutes += 15) {
+  for (
+    let minutes = toMinutes(BUSINESS_START);
+    minutes <= toMinutes(BUSINESS_END);
+    minutes += BOOKING_SLOT_MINUTES
+  ) {
     const hours24 = Math.floor(minutes / 60)
     const mins = minutes % 60
     const value = `${String(hours24).padStart(2, "0")}:${String(mins).padStart(2, "0")}`
@@ -91,6 +95,34 @@ const TIME_OPTIONS = (() => {
   }
   return options
 })()
+
+// Start times worth offering on `date`: early enough to fit the service's
+// minimum hours before closing, and — today — at least 1 hour from now, so
+// times already gone (or too soon to send anyone) aren't listed.
+const startTimeOptions = (date: string, minBookingHours: number) =>
+  TIME_OPTIONS.filter(
+    (option) =>
+      toMinutes(option.value) <= toMinutes(BUSINESS_END) - minBookingHours * 60 &&
+      (date !== toIsoDate(new Date()) || isAtLeastOneHourAhead(date, option.value))
+  )
+
+// Today, while it still has a start time to offer; otherwise the next
+// working day (per-hour bookings have no 8:30 AM cutoff, only the 1-hour
+// lead time).
+const earliestHourDate = (minBookingHours: number) => {
+  const today = toIsoDate(new Date())
+  return startTimeOptions(today, minBookingHours).length
+    ? nextWorkingDay(today)
+    : nextWorkingDay(addDays(today, 1))
+}
+
+// "2026-12-07" -> "Mon, 7 Dec"
+const formatDateLabel = (isoDate: string) =>
+  parseIsoDate(isoDate).toLocaleDateString("en-IN", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  })
 
 const hoursBetween = (start: string, end: string) => {
   if (!start || !end) return 0
@@ -109,6 +141,38 @@ const formatHours = (hours: number) => {
 
 const digitsOnly = (value: string) => value.replace(/\D/g, "").slice(0, 10)
 
+// Looks like the form's other inputs; opens the booking calendar below.
+const DateField = ({
+  label,
+  value,
+  open,
+  onToggle,
+  "data-testid": dataTestId,
+}: {
+  label: string
+  value: string
+  open: boolean
+  onToggle: () => void
+  "data-testid"?: string
+}) => (
+  <div>
+    <span className="block txt-medium-plus text-ui-fg-base mb-1">{label}</span>
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-expanded={open}
+      aria-label={`${label}: ${formatDateLabel(value)}. Change date`}
+      className={`flex items-center justify-between gap-x-2 border rounded-md px-3 py-2 text-sm w-full text-left bg-white ${
+        open ? "border-brand-500" : "border-gray-300"
+      }`}
+      data-testid={dataTestId}
+    >
+      <span className="truncate">{formatDateLabel(value)}</span>
+      <Calendar className="shrink-0 text-ui-fg-subtle" aria-hidden />
+    </button>
+  </div>
+)
+
 const BookingModal = ({
   service,
   customer,
@@ -122,7 +186,7 @@ const BookingModal = ({
 }) => {
   const router = useRouter()
   const minDayDate = earliestDayDate()
-  const minHourDate = todayDate()
+  const minHourDate = earliestHourDate(service.minBookingHours)
 
   // A signed-in customer's default saved address, if any — same prefill
   // source checkout's ShippingAddress uses, so a returning customer sees
@@ -135,6 +199,8 @@ const BookingModal = ({
   const [endDate, setEndDate] = useState(minDayDate)
   const [scheduledTime, setScheduledTime] = useState("")
   const [endTime, setEndTime] = useState("")
+  // Which date's calendar is open below the date fields, if any.
+  const [openCalendar, setOpenCalendar] = useState<"start" | "end" | null>(null)
   const [numWorkersInput, setNumWorkersInput] = useState("1")
   const [name, setName] = useState(
     customer ? `${customer.first_name ?? ""} ${customer.last_name ?? ""}`.trim() : ""
@@ -202,6 +268,39 @@ const BookingModal = ({
   const numWorkers = Number(numWorkersInput) || 0
   const durationHours = hoursBetween(scheduledTime, endTime)
 
+  // A per-day booking's end date stays within MAX_BOOKING_DAYS working days of
+  // the start; pull it back to the start date when it no longer is.
+  const selectDayStart = (date: string) => {
+    setStartDate(date)
+    setEndDate((end) =>
+      end < date || end > latestBookingEndDate(date) ? date : end
+    )
+  }
+
+  // Times offered depend on the date (today hides those already gone), so a
+  // chosen time that the new date doesn't offer is cleared.
+  const selectHourDate = (date: string) => {
+    setStartDate(date)
+    if (
+      scheduledTime &&
+      !startTimeOptions(date, service.minBookingHours).some(
+        (option) => option.value === scheduledTime
+      )
+    ) {
+      setScheduledTime("")
+      setEndTime("")
+    }
+  }
+
+  const startOptions = startTimeOptions(startDate, service.minBookingHours)
+  const minEndMinutes = scheduledTime
+    ? toMinutes(scheduledTime) +
+      Math.max(BOOKING_SLOT_MINUTES, service.minBookingHours * 60)
+    : 0
+  const endOptions = TIME_OPTIONS.filter(
+    (option) => !scheduledTime || toMinutes(option.value) >= minEndMinutes
+  )
+
   const reset = () => {
     setStep("details")
     setError(null)
@@ -214,7 +313,7 @@ const BookingModal = ({
 
   const estimatedTotal =
     rateType === "day"
-      ? service.perDayRate * daysBetween(startDate, endDate) * numWorkers
+      ? service.perDayRate * countWorkingDays(startDate, endDate) * numWorkers
       : service.perHourRate * durationHours * numWorkers
 
   // Isolated from the rest of validateDetails so both the error message and
@@ -406,15 +505,15 @@ const BookingModal = ({
                     checked={rateType === option}
                     onChange={() => {
                       setRateType(option)
+                      setOpenCalendar(null)
                       // Each rate type has its own earliest-valid date (the
                       // 8:30 AM same-day cutoff only applies to day-type
                       // bookings) — bump the selected date forward if it's
                       // now before what the new type allows.
                       if (option === "day") {
-                        setStartDate((d) => (d < minDayDate ? minDayDate : d))
-                        setEndDate((d) => (d < minDayDate ? minDayDate : d))
+                        selectDayStart(startDate < minDayDate ? minDayDate : startDate)
                       } else {
-                        setStartDate((d) => (d < minHourDate ? minHourDate : d))
+                        selectHourDate(startDate < minHourDate ? minHourDate : startDate)
                       }
                     }}
                   />
@@ -429,57 +528,79 @@ const BookingModal = ({
             {rateType === "day" ? (
               <div>
                 <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="block txt-medium-plus text-ui-fg-base mb-1">
-                      Start date
-                    </label>
-                    <input
-                      type="date"
-                      min={minDayDate}
-                      value={startDate}
-                      onChange={(e) => {
-                        setStartDate(e.target.value)
-                        if (e.target.value > endDate) setEndDate(e.target.value)
-                      }}
-                      className="border border-gray-300 rounded-md px-3 py-2 text-sm w-full"
-                      data-testid="start-date-input"
-                    />
-                  </div>
-                  <div>
-                    <label className="block txt-medium-plus text-ui-fg-base mb-1">
-                      End date
-                    </label>
-                    <input
-                      type="date"
-                      min={startDate}
-                      value={endDate}
-                      onChange={(e) => setEndDate(e.target.value)}
-                      className="border border-gray-300 rounded-md px-3 py-2 text-sm w-full"
-                      data-testid="end-date-input"
-                    />
-                  </div>
+                  <DateField
+                    label="Start date"
+                    value={startDate}
+                    open={openCalendar === "start"}
+                    onToggle={() =>
+                      setOpenCalendar((c) => (c === "start" ? null : "start"))
+                    }
+                    data-testid="start-date-input"
+                  />
+                  <DateField
+                    label="End date"
+                    value={endDate}
+                    open={openCalendar === "end"}
+                    onToggle={() =>
+                      setOpenCalendar((c) => (c === "end" ? null : "end"))
+                    }
+                    data-testid="end-date-input"
+                  />
                 </div>
+                {openCalendar === "start" && (
+                  <BookingCalendar
+                    value={startDate}
+                    minDate={minDayDate}
+                    rangeStart={startDate}
+                    rangeEnd={endDate}
+                    isDisabled={(d) => d < minDayDate || isWeekend(d)}
+                    onSelect={(d) => {
+                      selectDayStart(d)
+                      setOpenCalendar(null)
+                    }}
+                    data-testid="start-date-calendar"
+                  />
+                )}
+                {openCalendar === "end" && (
+                  <BookingCalendar
+                    value={endDate}
+                    minDate={startDate}
+                    maxDate={latestBookingEndDate(startDate)}
+                    rangeStart={startDate}
+                    rangeEnd={endDate}
+                    isDisabled={(d) =>
+                      d < startDate || d > latestBookingEndDate(startDate) || isWeekend(d)
+                    }
+                    onSelect={(d) => {
+                      setEndDate(d)
+                      setOpenCalendar(null)
+                    }}
+                    data-testid="end-date-calendar"
+                  />
+                )}
                 <Text
                   className="txt-medium-plus text-brand-600 mt-1"
                   data-testid="day-count-label"
                 >
-                  {formatDays(daysBetween(startDate, endDate))}
+                  {formatDays(startDate, endDate)}
+                </Text>
+                <Text className="txt-small text-ui-fg-subtle">
+                  Monday to Friday only; a weekend in between is skipped. For
+                  longer work, please call us.
                 </Text>
               </div>
             ) : (
               <div>
                 <div className="grid grid-cols-3 gap-4">
-                  <div>
-                    <label className="block txt-medium-plus text-ui-fg-base mb-1">Date</label>
-                    <input
-                      type="date"
-                      min={minHourDate}
-                      value={startDate}
-                      onChange={(e) => setStartDate(e.target.value)}
-                      className="border border-gray-300 rounded-md px-3 py-2 text-sm w-full"
-                      data-testid="hour-date-input"
-                    />
-                  </div>
+                  <DateField
+                    label="Date"
+                    value={startDate}
+                    open={openCalendar === "start"}
+                    onToggle={() =>
+                      setOpenCalendar((c) => (c === "start" ? null : "start"))
+                    }
+                    data-testid="hour-date-input"
+                  />
                   <div>
                     <label className="block txt-medium-plus text-ui-fg-base mb-1">
                       Start time
@@ -489,10 +610,17 @@ const BookingModal = ({
                       onChange={(e) => {
                         const newStart = e.target.value
                         setScheduledTime(newStart)
-                        // The end-time dropdown only lists times after the
-                        // start time — clear a now-stale selection instead
-                        // of leaving an end time that's no longer offered.
-                        if (endTime && endTime <= newStart) {
+                        // The end-time dropdown only lists times at least
+                        // the minimum booking after the start time — clear a
+                        // now-stale selection instead of leaving an end time
+                        // that's no longer offered.
+                        if (
+                          endTime &&
+                          newStart &&
+                          toMinutes(endTime) <
+                            toMinutes(newStart) +
+                              Math.max(BOOKING_SLOT_MINUTES, service.minBookingHours * 60)
+                        ) {
                           setEndTime("")
                         }
                       }}
@@ -502,7 +630,7 @@ const BookingModal = ({
                       data-testid="hour-time-input"
                     >
                       <option value="">Select time</option>
-                      {TIME_OPTIONS.map((option) => (
+                      {startOptions.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
@@ -522,9 +650,7 @@ const BookingModal = ({
                       data-testid="hour-end-time-input"
                     >
                       <option value="">Select time</option>
-                      {TIME_OPTIONS.filter(
-                        (option) => !scheduledTime || option.value > scheduledTime
-                      ).map((option) => (
+                      {endOptions.map((option) => (
                         <option key={option.value} value={option.value}>
                           {option.label}
                         </option>
@@ -532,6 +658,18 @@ const BookingModal = ({
                     </select>
                   </div>
                 </div>
+                {openCalendar === "start" && (
+                  <BookingCalendar
+                    value={startDate}
+                    minDate={minHourDate}
+                    isDisabled={(d) => d < minHourDate || isWeekend(d)}
+                    onSelect={(d) => {
+                      selectHourDate(d)
+                      setOpenCalendar(null)
+                    }}
+                    data-testid="hour-date-calendar"
+                  />
+                )}
                 {durationHours > 0 && (
                   <Text
                     className="txt-medium-plus text-brand-600 mt-1"

@@ -114,19 +114,23 @@ const slugArray = (relativePath, constName) => {
   }
 }
 
-// The per-booking worker limit: one number in each app.
-{
+// Labour booking limits: one number each in the booking form and the backend.
+for (const [constant, label] of [
+  ["MAX_WORKERS_PER_BOOKING", "labour worker limit"],
+  ["MAX_BOOKING_DAYS", "labour booking day limit"],
+  ["BOOKING_SLOT_MINUTES", "labour booking time step"],
+]) {
   const read = (relativePath) =>
     fs
       .readFileSync(path.join(root, relativePath), "utf8")
-      .match(/MAX_WORKERS_PER_BOOKING\s*=\s*(\d+)/)?.[1]
+      .match(new RegExp(`${constant}\\s*=\\s*(\\d+)`))?.[1]
   const storefront = read("apps/storefront/src/lib/util/labour-booking.ts")
   const backend = read("apps/backend/src/workflows/create-labour-booking.ts")
   if (storefront && storefront === backend) {
-    console.log(`  OK    labour worker limit (${storefront} in both apps)`)
+    console.log(`  OK    ${label} (${storefront} in both apps)`)
   } else {
     problems += 1
-    console.log("  FAIL  labour worker limit: differs (or not found)")
+    console.log(`  FAIL  ${label}: differs (or not found)`)
     console.log(`      storefront: ${storefront}\n      backend:    ${backend}`)
   }
 }

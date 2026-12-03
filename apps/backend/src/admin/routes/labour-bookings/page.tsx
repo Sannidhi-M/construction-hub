@@ -58,11 +58,24 @@ const STATUS_LABEL: Record<LabourBooking["status"], string> = {
   cancelled: "Cancelled",
 }
 
+// Saturdays and Sundays inside a per-day range aren't worked (see
+// create-labour-booking.ts), so the count staff see is working days.
+const countWorkingDays = (start: string, end: string) => {
+  let count = 0
+  const last = new Date(`${end}T00:00:00`)
+  for (const day = new Date(`${start}T00:00:00`); day <= last; day.setDate(day.getDate() + 1)) {
+    if (day.getDay() !== 0 && day.getDay() !== 6) count += 1
+  }
+  return count
+}
+
 const formatSchedule = (booking: LabourBooking) => {
   if (booking.rate_type === "day") {
-    return booking.start_date === booking.end_date
-      ? booking.start_date
-      : `${booking.start_date} → ${booking.end_date}`
+    if (!booking.start_date || !booking.end_date || booking.start_date === booking.end_date) {
+      return booking.start_date
+    }
+    const days = countWorkingDays(booking.start_date, booking.end_date)
+    return `${booking.start_date} → ${booking.end_date} (${days} working day${days === 1 ? "" : "s"})`
   }
   return `${booking.start_date} ${booking.scheduled_time} (${booking.duration_hours}h)`
 }

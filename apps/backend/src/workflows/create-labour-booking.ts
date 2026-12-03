@@ -58,6 +58,19 @@ const toDateOnly = (d: Date) =>
 // MAX_WORKERS_PER_BOOKING (scripts/check-synced-lists.js checks it).
 export const MAX_WORKERS_PER_BOOKING = 20
 
+// Workers aren't sent on Saturdays or Sundays. A per-day booking may run
+// across a weekend (Friday to next Thursday), but the weekend isn't worked or
+// charged: at most MAX_BOOKING_DAYS working days. Per-hour times are on the
+// half hour. Keep in step with the storefront's booking form
+// (lib/util/labour-booking.ts; scripts/check-synced-lists.js checks them).
+export const MAX_BOOKING_DAYS = 5
+export const BOOKING_SLOT_MINUTES = 30
+
+const isWeekend = (date: Date) => date.getDay() === 0 || date.getDay() === 6
+
+const WEEKEND_MESSAGE =
+  "Bookings are available Monday to Friday only. Please choose a weekday."
+
 const validateLabourBookingInput = (input: CreateLabourBookingInput) => {
   if (input.num_workers < 1) {
     throw new MedusaError(
@@ -105,10 +118,30 @@ const validateLabourBookingInput = (input: CreateLabourBookingInput) => {
       }
     }
 
-    if (new Date(`${input.end_date}T00:00:00`) < startDate) {
+    const endDate = new Date(`${input.end_date}T00:00:00`)
+
+    if (endDate < startDate) {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
         "The end date cannot be before the start date."
+      )
+    }
+
+    // A weekend inside the range is skipped (not worked or charged), but the
+    // booking must start and end on a weekday.
+    if (isWeekend(startDate) || isWeekend(endDate)) {
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, WEEKEND_MESSAGE)
+    }
+
+    let workingDays = 0
+    for (const day = new Date(startDate); day <= endDate; day.setDate(day.getDate() + 1)) {
+      if (!isWeekend(day)) workingDays += 1
+    }
+
+    if (workingDays > MAX_BOOKING_DAYS) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        `A booking can be for at most ${MAX_BOOKING_DAYS} working days. For longer work, please call us.`
       )
     }
   } else {
@@ -116,6 +149,20 @@ const validateLabourBookingInput = (input: CreateLabourBookingInput) => {
       throw new MedusaError(
         MedusaError.Types.INVALID_DATA,
         "A date, time, and number of hours are required for a per-hour booking."
+      )
+    }
+
+    if (isWeekend(new Date(`${input.start_date}T00:00:00`))) {
+      throw new MedusaError(MedusaError.Types.INVALID_DATA, WEEKEND_MESSAGE)
+    }
+
+    if (
+      minutesSinceMidnight(input.scheduled_time) % BOOKING_SLOT_MINUTES !== 0 ||
+      (input.duration_hours * 60) % BOOKING_SLOT_MINUTES !== 0
+    ) {
+      throw new MedusaError(
+        MedusaError.Types.INVALID_DATA,
+        "Per-hour bookings start and end on the hour or half hour."
       )
     }
 
