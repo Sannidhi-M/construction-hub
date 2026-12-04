@@ -18,19 +18,21 @@ psql_run() {
 
 # Every column known to hold uploaded-file links. The final scan below
 # reports any other column still mentioning the old address.
-COLUMNS="image.url product.thumbnail labour_service.image_url"
+# (Not named COLUMNS: bash resets that to the terminal width after each
+# command when run in a terminal.)
+FILE_URL_COLUMNS="image.url product.thumbnail labour_service.image_url"
 
 log "Rewriting $OLD -> $NEW"
 {
   echo "BEGIN;"
-  for column in $COLUMNS; do
+  for column in $FILE_URL_COLUMNS; do
     table="${column%%.*}"; field="${column#*.}"
     echo "UPDATE \"$table\" SET \"$field\" = replace(\"$field\", '$OLD', '$NEW') WHERE \"$field\" LIKE '$OLD%';"
   done
   echo "COMMIT;"
 } | psql_run
 
-for column in $COLUMNS; do
+for column in $FILE_URL_COLUMNS; do
   table="${column%%.*}"; field="${column#*.}"
   echo "  $column: $(psql_run -c "SELECT count(*) FROM \"$table\" WHERE \"$field\" LIKE '$NEW%'") now use the new address"
 done

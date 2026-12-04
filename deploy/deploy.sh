@@ -31,8 +31,20 @@ log "Starting $TAG"
 docker compose up -d --wait --wait-timeout 300
 
 log "Checking the live site"
-if ! curl "${CURL_OPTS[@]}" -o /dev/null "https://$API_DOMAIN/health" \
-  || ! curl "${CURL_OPTS[@]}" -L -o /dev/null "https://$SITE_DOMAIN/"; then
+# Retried for up to 2 minutes: on a new server (or new domain) Caddy first has
+# to obtain the HTTPS certificates, and until then connections fail with a
+# TLS "internal error".
+site_up() {
+  curl "${CURL_OPTS[@]}" -o /dev/null "https://$API_DOMAIN/health" \
+    && curl "${CURL_OPTS[@]}" -L -o /dev/null "https://$SITE_DOMAIN/"
+}
+healthy=no
+for attempt in $(seq 1 12); do
+  if site_up; then healthy=yes; break; fi
+  echo "  not answering yet (attempt $attempt of 12), retrying in 10s"
+  sleep 10
+done
+if [ "$healthy" != yes ]; then
   echo >&2
   echo "DEPLOY FAILED the health check. Logs: docker compose logs --tail 100 backend storefront" >&2
   [ -n "$PREVIOUS" ] && echo "Roll back with: ./rollback.sh $PREVIOUS" >&2
