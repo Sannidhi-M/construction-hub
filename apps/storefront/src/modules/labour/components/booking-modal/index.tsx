@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { useRouter } from "next/navigation"
 import { HttpTypes } from "@medusajs/types"
 import { Calendar } from "@medusajs/icons"
@@ -267,6 +267,20 @@ const BookingModal = ({
     if (address.phone) {
       setPhone(digitsOnly(address.phone))
     }
+  }
+
+  const addressInputRef = useRef<HTMLInputElement>(null)
+
+  // "+ Use a new address": empty the address fields (contact details stay)
+  // and put the cursor in the first one.
+  const handleUseNewAddress = () => {
+    setSelectedAddressId(null)
+    setAddressLine("")
+    setLandmark("")
+    setCity("")
+    setPostalCode("")
+    setPincodeNotice(null)
+    addressInputRef.current?.focus()
   }
 
   const numWorkers = Number(numWorkersInput) || 0
@@ -764,9 +778,11 @@ const BookingModal = ({
                 }
                 selectedId={selectedAddressId}
                 onSelect={handleAddressSelect}
+                onUseNew={handleUseNewAddress}
               />
             )}
             <Input
+              ref={addressInputRef}
               label="Address"
               name="address"
               value={addressLine}

@@ -20,15 +20,29 @@ type AddressSelectProps = {
     address: HttpTypes.StoreCartAddress | undefined,
     email?: string
   ) => void
+  // When given, the list ends with a "+ Use a new address" option that calls
+  // this (the caller clears its address fields and focuses the first one).
+  onUseNew?: () => void
 }
+
+// Listbox value of the "+ Use a new address" option; can't clash with a saved
+// address id (those start with "cuaddr_").
+const USE_NEW_ADDRESS = "__new__"
 
 const AddressSelect = ({
   addresses,
   addressInput,
   selectedId,
   onSelect,
+  onUseNew,
 }: AddressSelectProps) => {
   const handleSelect = (id: string) => {
+    if (id === USE_NEW_ADDRESS) {
+      // Deferred: right after a pick, the Listbox moves focus back to its own
+      // button, which would undo the caller focusing an address field.
+      window.setTimeout(() => onUseNew?.(), 0)
+      return
+    }
     const savedAddress = addresses.find((a) => a.id === id)
     if (savedAddress) {
       onSelect(savedAddress as HttpTypes.StoreCartAddress)
@@ -134,6 +148,15 @@ const AddressSelect = ({
                 </Listbox.Option>
               )
             })}
+            {onUseNew && (
+              <Listbox.Option
+                value={USE_NEW_ADDRESS}
+                className="cursor-pointer select-none border-t border-gray-200 px-6 py-4 text-base-semi text-brand-600 hover:bg-gray-50"
+                data-testid="use-new-address-option"
+              >
+                + Use a new address
+              </Listbox.Option>
+            )}
           </Listbox.Options>
         </Transition>
       </div>

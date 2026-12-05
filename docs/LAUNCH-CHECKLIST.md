@@ -15,8 +15,7 @@ What is still needed before Construct Mitra runs as a real business. The code fo
 
 Login currently uses Firebase Phone Auth. Only test phone numbers work freely: a new Firebase project allows 10 real SMS a day until a billing account is added.
 
-- [ ] Add a billing account in Firebase (Blaze plan) and check the India SMS price.
-- [ ] Add the production domain under Firebase Authentication -> Settings -> Authorized domains, and keep India allowed in the SMS region policy.
+- [ ] Firebase is on Blaze as a Google Cloud **free trial** (₹27,732 credit, ends about 5 March 2027). Before then, activate full billing (Google Cloud console -> Billing -> Activate), ideally on the founder's card, or OTP login stops. Set a monthly budget alert.
 - [ ] Longer term, if moving to MSG91: it needs DLT registration, which the business cannot do without business documents. Options discussed: register as a sole proprietor (personal PAN and Aadhaar plus a free Udyam registration), or WhatsApp OTP. Switching provider is an env change, see `docs/ARCHITECTURE.md` section 3.1.
 
 ## Production settings

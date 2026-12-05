@@ -18,6 +18,7 @@ const SavedAddressPicker = ({
   addressInput,
   selectedId,
   onSelect,
+  onUseNew,
 }: {
   heading: string
   addresses: HttpTypes.StoreCustomerAddress[]
@@ -27,6 +28,7 @@ const SavedAddressPicker = ({
     address: HttpTypes.StoreCartAddress | undefined,
     email?: string
   ) => void
+  onUseNew?: () => void
 }) => (
   <div
     className="mb-6 flex flex-col gap-y-3 rounded-lg border border-brand-200 bg-brand-50 p-5"
@@ -41,6 +43,7 @@ const SavedAddressPicker = ({
       addressInput={addressInput}
       selectedId={selectedId}
       onSelect={onSelect}
+      onUseNew={onUseNew}
     />
   </div>
 )
