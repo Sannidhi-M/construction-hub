@@ -192,6 +192,22 @@ const ShippingAddress = ({
     }
   }, [customer, cart?.shipping_address?.address_1, defaultAddress])
 
+  const addressInputRef = useRef<HTMLInputElement>(null)
+
+  // "+ Use a new address": empty the address fields (name, phone and email
+  // stay) and put the cursor in the first one.
+  const handleUseNewAddress = () => {
+    setFormData((prevState) => ({
+      ...prevState,
+      "shipping_address.address_1": "",
+      "shipping_address.company": "",
+      "shipping_address.postal_code": "",
+      "shipping_address.city": "",
+    }))
+    setPincodeNotice(null)
+    addressInputRef.current?.focus()
+  }
+
   const handleChange = (
     e: React.ChangeEvent<
       HTMLInputElement | HTMLInputElement | HTMLSelectElement
@@ -215,6 +231,7 @@ const ShippingAddress = ({
             ) as unknown as HttpTypes.StoreCartAddress
           }
           onSelect={setFormAddress}
+          onUseNew={handleUseNewAddress}
         />
       )}
       <div className="grid grid-cols-2 gap-4">
@@ -237,6 +254,7 @@ const ShippingAddress = ({
           data-testid="shipping-last-name-input"
         />
         <Input
+          ref={addressInputRef}
           label="Address"
           name="shipping_address.address_1"
           autoComplete="address-line1"
