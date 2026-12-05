@@ -113,3 +113,16 @@ export const STATUS_BADGE_COLOR: Record<
   Delivered: "green",
   Cancelled: "red",
 }
+
+/**
+ * The order number shown to customers, without the "#". It's Medusa's
+ * `custom_display_id`, a random code the backend sets on every order
+ * (apps/backend/src/lib/order-reference.ts) — never the running `display_id`
+ * (#1, #2, …), which would tell anyone how many orders the shop has taken.
+ * The fallback (same style as bookingNumber/quoteRequestNumber) only covers an
+ * order the backend's one-time backfill hasn't reached yet.
+ */
+export const orderNumber = (order: {
+  id: string
+  custom_display_id?: string | null
+}) => order.custom_display_id || order.id.slice(-8).toUpperCase()

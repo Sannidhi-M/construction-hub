@@ -3,6 +3,7 @@ import { Badge, Text } from "@modules/common/components/ui"
 import {
   CustomerOrderStatus,
   getCustomerOrderStatus,
+  orderNumber,
   STATUS_BADGE_COLOR,
 } from "@lib/util/order-status"
 
@@ -53,7 +54,7 @@ const OrderDetails = ({
         <div className="flex flex-col gap-y-2">
           <Field
             label="Order number"
-            value={`#${order.display_id}`}
+            value={`#${orderNumber(order)}`}
             testId="order-id"
             highlight
           />

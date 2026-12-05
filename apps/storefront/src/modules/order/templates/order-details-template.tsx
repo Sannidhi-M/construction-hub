@@ -14,7 +14,11 @@ import UpiPayment from "@modules/checkout/components/upi-payment"
 import { confirmPaymentSubmitted } from "@lib/data/orders"
 import { Heading, Text } from "@modules/common/components/ui"
 import { convertToLocale } from "@lib/util/money"
-import { getCustomerOrderStatus, isAwaitingPayment } from "@lib/util/order-status"
+import {
+  getCustomerOrderStatus,
+  isAwaitingPayment,
+  orderNumber,
+} from "@lib/util/order-status"
 import React from "react"
 
 type OrderDetailsTemplateProps = {
@@ -84,8 +88,8 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
             <UpiPayment
               amount={Number(order.total ?? 0)}
               currencyCode={order.currency_code}
-              referenceLabel={`Order #${order.display_id}`}
-              transactionNote={`Order ${order.display_id}`}
+              referenceLabel={`Order #${orderNumber(order)}`}
+              transactionNote={`Order ${orderNumber(order)}`}
               alreadyConfirmed={alreadyConfirmed}
               onConfirmPaid={() => confirmPaymentSubmitted(order.id)}
               viewHref={`/account/orders/details/${order.id}`}
@@ -96,8 +100,8 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
         <Items order={order} />
         <ShippingDetails order={order} />
         <OrderSummary order={order} />
-        {customerStatus === "Delivered" && order.display_id != null && (
-          <ReportProblem displayId={order.display_id} />
+        {customerStatus === "Delivered" && (
+          <ReportProblem orderNumber={orderNumber(order)} />
         )}
         <Help />
       </div>

@@ -93,7 +93,7 @@ const OrderPaymentVerificationWidget = ({
       }
 
       toast.success("Payment verified", {
-        description: `Order ${order.display_id}'s payment has been marked as captured.`,
+        description: `Order #${order.custom_display_id ?? order.display_id}'s payment has been marked as captured.`,
       })
 
       window.location.reload()
@@ -146,6 +146,14 @@ const OrderPaymentVerificationWidget = ({
         </div>
       )}
       <div className="px-6 py-4 flex flex-col gap-y-4">
+        {/* Customers never see #display_id, only this (src/lib/order-reference.ts);
+            it's what they quote on WhatsApp and in the UPI payment note. */}
+        {order.custom_display_id && (
+          <Text size="small">
+            Customer&apos;s order number:{" "}
+            <span className="font-semibold">#{order.custom_display_id}</span>
+          </Text>
+        )}
         <Text size="small" className="text-ui-fg-subtle">
           {alreadyVerified
             ? "This order's payment has already been verified and captured."

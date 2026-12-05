@@ -10,7 +10,11 @@ import ShippingDetails from "@modules/order/components/shipping-details"
 import UpiPayment from "@modules/checkout/components/upi-payment"
 import { confirmPaymentSubmitted } from "@lib/data/orders"
 import { HttpTypes } from "@medusajs/types"
-import { getCustomerOrderStatus, isAwaitingPayment } from "@lib/util/order-status"
+import {
+  getCustomerOrderStatus,
+  isAwaitingPayment,
+  orderNumber,
+} from "@lib/util/order-status"
 import { convertToLocale } from "@lib/util/money"
 
 type OrderCompletedTemplateProps = {
@@ -71,8 +75,8 @@ export default async function OrderCompletedTemplate({
               <UpiPayment
                 amount={Number(order.total ?? 0)}
                 currencyCode={order.currency_code}
-                referenceLabel={`Order #${order.display_id}`}
-                transactionNote={`Order ${order.display_id}`}
+                referenceLabel={`Order #${orderNumber(order)}`}
+                transactionNote={`Order ${orderNumber(order)}`}
                 alreadyConfirmed={alreadyConfirmed}
                 onConfirmPaid={confirmPaymentSubmitted.bind(null, order.id)}
                 viewHref={`/account/orders/details/${order.id}`}
