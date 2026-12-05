@@ -10,9 +10,9 @@ import WhatsApp from "@modules/common/icons/whatsapp"
  * the business by hand, so this is just the easy first step. Shown only once
  * the order is Delivered (see order-details-template.tsx).
  */
-const ReportProblem = ({ displayId }: { displayId: number | string }) => {
+const ReportProblem = ({ orderNumber }: { orderNumber: string }) => {
   const href = whatsappUrl(
-    `Hi ${SITE_NAME}, I'd like to report a problem with my order #${displayId}.`
+    `Hi ${SITE_NAME}, I'd like to report a problem with my order #${orderNumber}.`
   )
 
   return (

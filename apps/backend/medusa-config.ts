@@ -1,5 +1,6 @@
 import path from 'path'
 import { loadEnv, defineConfig } from '@medusajs/framework/utils'
+import { generateOrderReference } from './src/lib/order-reference'
 
 loadEnv(process.env.NODE_ENV || 'development', process.cwd())
 
@@ -85,6 +86,14 @@ module.exports = defineConfig({
             },
           },
         ],
+      },
+    },
+    // Customers see a random order number instead of the running #1, #2, …
+    // (see src/lib/order-reference.ts).
+    {
+      resolve: '@medusajs/medusa/order',
+      options: {
+        generateCustomDisplayId: async () => generateOrderReference(),
       },
     },
     {

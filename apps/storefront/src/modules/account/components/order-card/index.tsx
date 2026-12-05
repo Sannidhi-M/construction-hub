@@ -7,6 +7,7 @@ import { convertToLocale } from "@lib/util/money"
 import { HttpTypes } from "@medusajs/types"
 import {
   getCustomerOrderStatus,
+  orderNumber,
   STATUS_BADGE_COLOR,
 } from "@lib/util/order-status"
 
@@ -56,7 +57,7 @@ const OrderCard = ({ order }: OrderCardProps) => {
           )}
         </span>
         <span className="text-small-regular text-ui-fg-subtle">
-          Order #<span data-testid="order-display-id">{order.display_id}</span>
+          Order #<span data-testid="order-display-id">{orderNumber(order)}</span>
           {" · "}
           <span data-testid="order-created-at">
             {new Date(order.created_at).toDateString()}
