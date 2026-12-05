@@ -49,7 +49,10 @@ const ProfileName: React.FC<MyInformationProps> = ({ customer }) => {
     <form action={formAction} className="w-full overflow-visible">
       <AccountInfo
         label="Name"
-        currentInfo={`${customer.first_name} ${customer.last_name}`}
+        // Either name can be empty (null): a one-word name has no last name.
+        currentInfo={[customer.first_name, customer.last_name]
+          .filter(Boolean)
+          .join(" ")}
         isSuccess={successState}
         isError={!!state?.error}
         clearState={clearState}
